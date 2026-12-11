@@ -33,7 +33,7 @@ const crumbs = [
           {posts.map((p) => (
             <li class="flex">
               <a href={`/blog/${p.id}/`} class="flex w-full flex-col overflow-hidden rounded-sm border-2 border-line bg-paper no-underline hover:border-graphite">
-                {p.data.imagem && <img src={p.data.imagem} alt={p.data.imagemAlt ?? ''} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full object-cover" />}
+                {p.data.imagem && <img src={p.data.imagem.replace(/\.webp$/, '-640.webp')} alt={p.data.imagemAlt ?? ''} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full object-cover" />}
                 <div class="p-6">
                   <h2 class="text-xl text-graphite">{p.data.titulo}</h2>
                   <p class="mt-2 text-base text-ink-soft">{p.data.descricao}</p>

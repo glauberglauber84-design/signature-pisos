@@ -30,7 +30,7 @@ const extra = Math.max(0, photos.length - initial);
               aria-label={`Ampliar foto ${i + 1} de ${photos.length}: ${p.alt}`}
               class="block aspect-[4/5] w-full overflow-hidden rounded-sm bg-sand"
             >
-              <Picture photo={p} sizes="(min-width: 768px) 30vw, 45vw" alt="" class="h-full w-full object-cover transition-transform hover:scale-105" />
+              <Picture photo={p} sizes="(min-width: 768px) 30vw, 45vw" alt={p.alt} class="h-full w-full object-cover transition-transform hover:scale-105" />
             </button>
           </li>
         ))}

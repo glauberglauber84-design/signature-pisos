@@ -42,7 +42,7 @@ const ld = [
 ];
 ---
 
-<BaseLayout title={data.tituloSeo} description={data.descricao} path={path} image={data.imagem} imageAlt={data.imagemAlt} ld={ld}>
+<BaseLayout title={data.tituloSeo} description={data.descricao} path={path} image={data.imagem?.replace(/\.webp$/, '-og.jpg')} imageAlt={data.imagemAlt} ld={ld}>
   <Breadcrumb items={crumbs} />
   <Section labelledby="sec-artigo">
     <article class="mx-auto max-w-prose">
@@ -51,7 +51,14 @@ const ld = [
         Por {siteConfig.name} · <time datetime={data.data.toISOString().slice(0, 10)}>{formatDate(data.data)}</time>
         {data.atualizado && <> · Atualizado em {formatDate(data.atualizado)}</>}
       </p>
-      {data.imagem && <img src={data.imagem} alt={data.imagemAlt ?? ''} width="1200" height="900" fetchpriority="high" class="mt-8 h-auto w-full rounded-sm" />}
+      {
+        data.imagem && (
+          <figure class="mt-8">
+            <img src={data.imagem} srcset={`${data.imagem.replace(/\.webp$/, '-640.webp')} 640w, ${data.imagem} 1200w`} sizes="(min-width: 768px) 65ch, 100vw" alt={data.imagemAlt ?? ''} width="1200" height="900" fetchpriority="high" class="h-auto w-full rounded-sm" />
+            <figcaption class="mt-2 text-sm text-ink-soft">Imagem ilustrativa.</figcaption>
+          </figure>
+        )
+      }
       <div class="article-body mt-8 text-base text-graphite">
         <Content />
       </div>

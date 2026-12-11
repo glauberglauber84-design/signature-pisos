@@ -1,0 +1,55 @@
+# Publica o artigo do dia: refaz o site e envia para o Cloudflare Pages.
+# Atenção: envia o que está no branch master. Qualquer ajuste publicado à mão
+# precisa estar no GitHub, senão a próxima execução desfaz o ajuste.
+name: Publicar artigo do dia
+
+on:
+  schedule:
+    - cron: '10 11 * * *' # 08h10 em São Paulo
+  workflow_dispatch: # botão "Run workflow", sempre publica
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-blog
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Só publica se o artigo mais recente da agenda ainda não estiver no ar.
+      # Se um dia falhar, a execução seguinte recupera.
+      - name: Conferir se há artigo novo
+        id: agenda
+        run: |
+          slug=$(node -e "import('./scripts/blog-agenda.mjs').then(m => console.log(m.artigos().filter(a => a.noAr).at(-1)?.slug ?? ''))")
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          publicar=nao
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            publicar=sim
+          elif [ -n "$slug" ]; then
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' "https://signaturepisos.com.br/blog/$slug/")
+            [ "$codigo" = "200" ] || publicar=sim
+          fi
+          echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
+          echo "Artigo mais recente: ${slug:-nenhum} | publicar: $publicar"
+
+      - if: steps.agenda.outputs.publicar == 'sim'
+        run: npm ci
+
+      - if: steps.agenda.outputs.publicar == 'sim'
+        run: npm run build
+
+      - name: Enviar para o Cloudflare Pages
+        if: steps.agenda.outputs.publicar == 'sim'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy dist --project-name signature-pisos --branch master
