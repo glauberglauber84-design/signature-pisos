@@ -30,6 +30,7 @@ const { title, description, path, image, imageAlt, noindex, ld = [], preloadImag
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <Seo title={title} description={description} path={path} image={image} imageAlt={imageAlt} noindex={noindex} />
     {ld.map((d) => <JsonLd data={d} />)}
+    <script is:inline src="https://central-coleta.glauberglauber84.workers.dev/t.js" data-site="signaturepisos" defer></script>
   </head>
   <body class="min-h-screen antialiased">
     <a
