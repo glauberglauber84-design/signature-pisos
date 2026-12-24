@@ -4,6 +4,9 @@
 name: Publicar artigo do dia
 
 on:
+  push:
+    branches: [master]
+    paths: ['src/content/blog/**'] # artigo novo (inclusive da 8links) publica na hora
   schedule:
     - cron: '10 11 * * *' # 08h10 em São Paulo
   workflow_dispatch: # botão "Run workflow", sempre publica
@@ -32,7 +35,7 @@ jobs:
           slug=$(node -e "import('./scripts/blog-agenda.mjs').then(m => console.log(m.artigos().filter(a => a.noAr).at(-1)?.slug ?? ''))")
           echo "slug=$slug" >> "$GITHUB_OUTPUT"
           publicar=nao
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             publicar=sim
           elif [ -n "$slug" ]; then
             codigo=$(curl -s -o /dev/null -w '%{http_code}' "https://signaturepisos.com.br/blog/$slug/")

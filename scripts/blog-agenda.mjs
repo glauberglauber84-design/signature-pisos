@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 const blogDir = fileURLToPath(new URL('../src/content/blog/', import.meta.url));
 
-export const hoje = () =>
-  process.env.HOJE || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+export const diaSaoPaulo = (quando) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(quando));
+
+export const hoje = () => process.env.HOJE || diaSaoPaulo(Date.now());
 
 export const estaNoAr = (rascunho, data) => !rascunho && data <= hoje();
 
@@ -18,7 +20,9 @@ export function artigos() {
     .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
     .map((f) => {
       const texto = readFileSync(join(blogDir, f), 'utf8');
-      const data = texto.match(/^data:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1];
+      // Artigos da 8links trazem `pubDate` (com hora) no lugar de `data`.
+      const pubDate = texto.match(/^pubDate:\s*["']?([^"'\r\n]+)/m)?.[1];
+      const data = texto.match(/^data:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1] ?? (pubDate && diaSaoPaulo(pubDate));
       if (!data) throw new Error(`[blog] ${f}: campo "data" ausente (use AAAA-MM-DD)`);
       const slug = f.slice(0, -3);
       const rascunho = /^rascunho:\s*true/m.test(texto);
